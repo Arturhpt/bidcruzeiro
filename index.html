@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BID Base - Cruzeiro</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#003380">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #e6f0ff; color: #333; }
+    header { background: #003380; color: white; padding: 15px; text-align: center; }
+    .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+    .form-container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .form-container h2 { margin-bottom: 15px; color: #003380; text-align: center; }
+    .form-container input, .form-container button { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #ccc; }
+    .form-container button { background: #003380; color: white; font-weight: bold; border: none; cursor: pointer; }
+    .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+    .card { background: white; border-radius: 10px; padding: 15px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+    .card img { border-radius: 50%; width: 90px; height: 90px; object-fit: cover; margin-bottom: 10px; border: 2px solid #003380; }
+    .card h2 { font-size: 1.2rem; margin-bottom: 5px; color: #003380; }
+    .card-actions { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+    .btn-edit, .btn-delete { padding: 6px 10px; border: none; border-radius: 5px; cursor: pointer; }
+    .btn-edit { background: #ffc107; color: #333; }
+    .btn-delete { background: #dc3545; color: white; }
+    footer { background: #003380; color: white; text-align: center; padding: 15px; margin-top: 30px; }
+    @media (max-width: 768px) { .players { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BID - Base Cruzeiro</h1>
+  </header>
+  <div class="container">
+    <section class="form-container">
+      <h2>Adicionar Jogador</h2>
+      <input type="text" id="nome" placeholder="Nome do jogador" required>
+      <input type="text" id="posicao" placeholder="Posição" required>
+      <input type="text" id="foto" placeholder="Link da foto (URL)" required>
+      <button onclick="adicionarJogador()">Adicionar Jogador</button>
+    </section>
+    <main class="players" id="players"></main>
+  </div>
+  <footer><p>⚽ Cruzeiro EC - BID da Base</p></footer>
+  <script>
+    let jogadores = JSON.parse(localStorage.getItem("jogadores")) || [];
+    const playersContainer = document.getElementById("players");
+    function renderPlayers(lista) {
+      playersContainer.innerHTML = "";
+      if (lista.length === 0) {
+        playersContainer.innerHTML = `<div class="card"><h2>Nenhum jogador</h2><p>Adicione jogadores acima</p></div>`;
+        return;
+      }
+      lista.forEach((j, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${j.foto}" alt="${j.nome}" onerror="this.src='https://via.placeholder.com/100?text=CRUZEIRO'">
+          <h2>${j.nome}</h2>
+          <p>${j.posicao}</p>
+          <div class="card-actions">
+            <button class="btn-edit" onclick="editarJogador(${index})">Editar</button>
+            <button class="btn-delete" onclick="excluirJogador(${index})">Excluir</button>
+          </div>`;
+        playersContainer.appendChild(card);
+      });
+    }
+    function adicionarJogador() {
+      const nome = document.getElementById("nome").value.trim();
+      const posicao = document.getElementById("posicao").value.trim();
+      const foto = document.getElementById("foto").value.trim();
+      if (nome && posicao && foto) {
+        jogadores.push({ nome, posicao, foto });
+        localStorage.setItem("jogadores", JSON.stringify(jogadores));
+        renderPlayers(jogadores);
+        document.getElementById("nome").value = "";
+        document.getElementById("posicao").value = "";
+        document.getElementById("foto").value = "";
+      } else { alert("Preencha todos os campos!"); }
+    }
+    function editarJogador(index) {
+      const novoNome = prompt("Editar nome:", jogadores[index].nome);
+      if (novoNome !== null) jogadores[index].nome = novoNome;
+      const novaPosicao = prompt("Editar posição:", jogadores[index].posicao);
+      if (novaPosicao !== null) jogadores[index].posicao = novaPosicao;
+      localStorage.setItem("jogadores", JSON.stringify(jogadores));
+      renderPlayers(jogadores);
+    }
+    function excluirJogador(index) {
+      if (confirm(`Excluir ${jogadores[index].nome}?`)) {
+        jogadores.splice(index, 1);
+        localStorage.setItem("jogadores", JSON.stringify(jogadores));
+        renderPlayers(jogadores);
+      }
+    }
+    renderPlayers(jogadores);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").then(() => {
+        console.log("Service Worker registrado com sucesso!");
+      }).catch(err => console.log("Erro no Service Worker:", err));
+    }
+  </script>
+</body>
+</html>
