@@ -28,17 +28,6 @@ JavaScript – Lógica de cadastro e manipulação de dados
 
 LocalStorage (ou outro banco de dados local, se usado) – Armazenamento de informações
 
-🚀 Como Executar
-
-Clone o repositório:
-
-git clone https://github.com/seu-usuario/bid-cruzeiro.git
-
-
-Abra o arquivo index.html no navegador.
-
-Comece a adicionar jogadores da base!
-
 📁 Estrutura do Projeto
 bid-cruzeiro/
 │
@@ -47,4 +36,3 @@ bid-cruzeiro/
 ├─ script.js        # Lógica de cadastro e armazenamento
 └─ assets/          # Imagens, ícones e outros recursos
 
-🤝 Contribuição
